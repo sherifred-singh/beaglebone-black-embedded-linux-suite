@@ -1,0 +1,15 @@
+[Unit]
+Description=BeagleBone Black Hardware Sensor Telemetry Logging Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/local/bin/bbb_sensor_logger
+Restart=always
+RestartSec=5s
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

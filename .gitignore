@@ -1,0 +1,33 @@
+# Build outputs
+*.o
+*.ko
+*.mod.c
+*.mod
+*.order
+*.symvers
+.*.cmd
+.tmp_versions/
+*.a
+*.so
+
+# Executables
+bbb_sysinfo
+bbb_sysinfo_x86
+bbb_gpiod_ctrl
+bbb_i2c_reader
+bbb_uart_echo
+bbb_pwm_player
+bbb_sensor_logger
+test_app
+
+# Data and Logs
+*.csv
+*.log
+
+# Editor & System Files
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
