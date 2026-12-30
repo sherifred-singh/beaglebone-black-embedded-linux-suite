@@ -1,0 +1,47 @@
+name: BeagleBone Black Embedded Linux CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  cross-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install ARM Cross-Compiler & libgpiod
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y gcc gcc-arm-linux-gnueabihf libgpiod-dev make
+
+      - name: Verify Shell Scripts Syntax
+        run: |
+          bash -n build_all.sh
+          bash -n deploy.sh
+          bash -n 02_usr_led_sequencer/led_sequencer.sh
+
+      - name: Cross-Compile ARMv7-A Userspace Projects
+        run: |
+          for dir in \
+            01_system_info_utility \
+            04_i2c_sensor_reader \
+            05_uart_serial_echo \
+            06_pwm_buzzer_player \
+            07_systemd_sensor_logger
+          do
+            make -C "$dir" clean
+            make -C "$dir" CC=arm-linux-gnueabihf-gcc
+            make -C "$dir" clean
+          done
+          arm-linux-gnueabihf-gcc -Wall -Wextra -O2 -std=gnu11 10_ram_char_driver/test/test_app.c -o /tmp/ramdev_test
+          rm -f /tmp/ramdev_test
+
+      - name: Compile libgpiod Userspace Target
+        run: |
+          make -C 03_gpiod_button_led clean
+          make -C 03_gpiod_button_led CC=gcc
+          make -C 03_gpiod_button_led clean
